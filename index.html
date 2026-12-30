@@ -40,6 +40,10 @@ const CONFIG = {
   // Guests pick a side, and their reply opens WhatsApp to that person's number.
   whatsappHashir: "+1 516 928 9097",  // With country code, e.g. "+1 718 555 0123"
   whatsappHaram:  "+1 917 602 6243",
+  // Email replies work the same way. If only one address is filled in, both sides use it.
+  // Leave both empty to hide the "RSVP via Email" button.
+  emailHashir: "hashirzahoor74@icloud.com",
+  emailHaram:  "haramasim321@gmail.com",
   formspreeUrl:   "[YOUR_FORMSPREE_URL]",   // Optional, e.g. "https://formspree.io/f/abcdwxyz". Adds a "Send RSVP online" button
   rsvpBy:         "",                       // Optional, e.g. "January 10"
   maxGuests:      10,
@@ -246,7 +250,7 @@ fieldset.field{border:0;padding:0;min-width:0}
 .stepper button:disabled{opacity:.35;cursor:default}
 .stepper output{min-width:62px;text-align:center;font:400 2rem/1 var(--display);font-variant-numeric:lining-nums}
 .send{display:grid;gap:12px}
-.status{font-size:.88rem;line-height:1.5}
+.status{overflow-wrap:anywhere;font-size:.88rem;line-height:1.5}
 .status:empty{display:none}
 .status.err{color:var(--wine)}
 
@@ -327,7 +331,7 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
 <g id="candles"><g transform="translate(96 0)"><rect x="-8" y="68" width="16" height="64" rx="2" fill="url(#wax)"/><path d="M0 68v-6" stroke="#4A3A2C" stroke-width="1.3"/><circle cy="50" r="46" fill="url(#halo)"/><g class="flame"><path d="M0 34C8 48 7 63 0 64 -7 63 -8 50 0 34Z" fill="url(#fl)"/></g><path d="M-14 130H14L9 138H4V150Q9 155 4 160V240Q6 250 20 254V260H-20V254Q-6 250 -4 240V160Q-9 155 -4 150V138H-9Z" fill="url(#brass)"/></g><g transform="translate(48 0)"><rect x="-8" y="128" width="16" height="56" rx="2" fill="url(#wax)"/><path d="M0 128v-6" stroke="#4A3A2C" stroke-width="1.3"/><circle cy="110" r="46" fill="url(#halo)"/><g class="flame"><path d="M0 94C8 108 7 123 0 124 -7 123 -8 110 0 94Z" fill="url(#fl)"/></g><path d="M-14 182H14L9 190H4V202Q9 207 4 212V240Q6 250 20 254V260H-20V254Q-6 250 -4 240V212Q-9 207 -4 202V190H-9Z" fill="url(#brass)"/></g><g transform="translate(143 0)"><rect x="-8" y="158" width="16" height="48" rx="2" fill="url(#wax)"/><path d="M0 158v-6" stroke="#4A3A2C" stroke-width="1.3"/><circle cy="140" r="46" fill="url(#halo)"/><g class="flame"><path d="M0 124C8 138 7 153 0 154 -7 153 -8 140 0 124Z" fill="url(#fl)"/></g><path d="M-14 204H14L9 212H4V224Q9 229 4 234V240Q6 250 20 254V260H-20V254Q-6 250 -4 240V234Q-9 229 -4 224V212H-9Z" fill="url(#brass)"/></g></g>
 <radialGradient id="seal" cx=".36" cy=".3" r=".85"><stop stop-color="#F0DDB3"/><stop offset=".45" stop-color="#CFAF77"/><stop offset="1" stop-color="#A07C42"/></radialGradient>
 <!-- icons -->
-<symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21C7 15 5 12.500 5 9.500a7 7 0 0 1 14 0C19 12.500 17 15 12 21Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9.500" r="2.300" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19ZM8.500 10.500h7M8.500 13.500h4.500" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21C7 15 5 12.500 5 9.500a7 7 0 0 1 14 0C19 12.500 17 15 12 21Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9.500" r="2.300" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="M3.500 6h17v12.500h-17zM3.500 7l8.500 6.500L20.500 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19ZM8.500 10.500h7M8.500 13.500h4.500" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 </defs>
 </svg>
 
@@ -592,6 +596,7 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
         <div class="send">
           <button class="btn btn-gold" id="waBtn" type="submit" value="whatsapp"><svg aria-hidden="true"><use href="#i-chat"/></svg>RSVP via WhatsApp</button>
+          <button class="btn" id="emBtn" type="submit" value="email" hidden><svg aria-hidden="true"><use href="#i-mail"/></svg>RSVP via Email</button>
           <button class="btn" id="fsBtn" type="submit" value="online" hidden>Send RSVP online</button>
           <p class="status" id="status" role="status"></p>
         </div>
@@ -729,6 +734,8 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
   const digits = v => isBlank(v) ? "" : v.replace(/\D/g, "").replace(/^00/, "");
   const phones = { Hashir: digits(CONFIG.whatsappHashir), Haram: digits(CONFIG.whatsappHaram) };
   const phone = phones.Hashir || phones.Haram;           // is at least one number set?
+  const mails = { Hashir: CONFIG.emailHashir || CONFIG.emailHaram, Haram: CONFIG.emailHaram || CONFIG.emailHashir };
+  $("emBtn").hidden = !mails.Hashir;
   const online = !isBlank(CONFIG.formspreeUrl);
   if (online) { form.action = CONFIG.formspreeUrl; $("fsBtn").hidden = false; }
   if (!phone && online) $("waBtn").hidden = true;        // only offer what is set up
@@ -752,7 +759,7 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
   const say = (text, bad) => { status.textContent = text; status.classList.toggle("err", !!bad); };
   $("name").addEventListener("input", () => { $("name").removeAttribute("aria-invalid"); say(""); });
 
-  function whatsappText(name, blessing) {
+  function replyText(name, blessing) {
     return ["Assalamu Alaikum! RSVP for Hashir & Haram's Engagement", "",
       `*Name:* ${name}`, `*Side:* ${form.side.value}'s side`, `*Attendance:* ${form.attendance.value}`,
       coming() && `*Guests:* ${guests}`,
@@ -775,9 +782,17 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
     }
     const viaOnline = e.submitter ? e.submitter.value === "online" : !phone && online;
 
+    if (e.submitter && e.submitter.value === "email") {
+      const to = mails[form.side.value];
+      const body = replyText(name, blessing).replace(/^\*(.+?)\*/gm, "$1").replace(/\n/g, "\r\n");
+      location.href = `mailto:${to}?subject=${encodeURIComponent(`RSVP: ${name}, ${form.side.value}'s side`)}&body=${encodeURIComponent(body)}`;
+      say(`Your email app is opening with your reply. Press send there to finish. If nothing opens, write to ${to}.`);
+      return;
+    }
+
     if (!viaOnline) {
       // Without a number set, WhatsApp opens and asks who to send to.
-      const url = `https://wa.me/${phones[form.side.value]}?text=${encodeURIComponent(whatsappText(name, blessing))}`;
+      const url = `https://wa.me/${phones[form.side.value]}?text=${encodeURIComponent(replyText(name, blessing))}`;
       const a = Object.assign(document.createElement("a"), { href: url, target: "_blank", rel: "noopener" });
       document.body.append(a); a.click(); a.remove();
       say("WhatsApp is opening with your reply. Press send there to finish.");
