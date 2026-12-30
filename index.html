@@ -37,7 +37,9 @@ const CONFIG = {
   mapsUrl:      "",            // Optional: paste a Google Maps share link. Empty = search by name and address
 
   // ── RSVP ─────────────────────────────────────────────────────────
-  whatsappNumber: "[INSERT PHONE NUMBER]",  // With country code, no leading 0, e.g. "+92 300 1234567"
+  // Guests pick a side, and their reply opens WhatsApp to that person's number.
+  whatsappHashir: "[INSERT HASHIR'S NUMBER]",  // With country code, e.g. "+1 718 555 0123"
+  whatsappHaram:  "[INSERT HARAM'S NUMBER]",
   formspreeUrl:   "[YOUR_FORMSPREE_URL]",   // Optional, e.g. "https://formspree.io/f/abcdwxyz". Adds a "Send RSVP online" button
   rsvpBy:         "",                       // Optional, e.g. "January 10"
   maxGuests:      10,
@@ -560,6 +562,13 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
           <label for="name">Your name</label>
           <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="status">
         </div>
+        <fieldset class="field" aria-describedby="status">
+          <legend>Whose side are you joining from?</legend>
+          <div class="choice">
+            <label><input type="radio" name="side" value="Hashir" required>Hashir&rsquo;s side</label>
+            <label><input type="radio" name="side" value="Haram" required>Haram&rsquo;s side</label>
+          </div>
+        </fieldset>
         <fieldset class="field">
           <legend>Will you attend?</legend>
           <div class="choice">
@@ -717,7 +726,9 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
 
   /* ───────── RSVP ───────── */
   const form = $("form"), status = $("status");
-  const phone = isBlank(CONFIG.whatsappNumber) ? "" : CONFIG.whatsappNumber.replace(/\D/g, "").replace(/^00/, "");
+  const digits = v => isBlank(v) ? "" : v.replace(/\D/g, "").replace(/^00/, "");
+  const phones = { Hashir: digits(CONFIG.whatsappHashir), Haram: digits(CONFIG.whatsappHaram) };
+  const phone = phones.Hashir || phones.Haram;           // is at least one number set?
   const online = !isBlank(CONFIG.formspreeUrl);
   if (online) { form.action = CONFIG.formspreeUrl; $("fsBtn").hidden = false; }
   if (!phone && online) $("waBtn").hidden = true;        // only offer what is set up
@@ -736,14 +747,14 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
   setGuests(1);
 
   const coming = () => form.attendance.value.startsWith("Joy");
-  form.addEventListener("change", () => { $("guestField").hidden = !coming(); });
+  form.addEventListener("change", e => { $("guestField").hidden = !coming(); if (e.target.name === "side") say(""); });
 
   const say = (text, bad) => { status.textContent = text; status.classList.toggle("err", !!bad); };
   $("name").addEventListener("input", () => { $("name").removeAttribute("aria-invalid"); say(""); });
 
   function whatsappText(name, blessing) {
     return ["Assalamu Alaikum! RSVP for Hashir & Haram's Engagement", "",
-      `*Name:* ${name}`, `*Attendance:* ${form.attendance.value}`,
+      `*Name:* ${name}`, `*Side:* ${form.side.value}'s side`, `*Attendance:* ${form.attendance.value}`,
       coming() && `*Guests:* ${guests}`,
       blessing && `*Blessing:* ${blessing}`].filter((l, i) => l || i === 1).join("\n");
   }
@@ -757,11 +768,16 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
       $("name").focus();
       return;
     }
+    if (!form.side.value) {
+      say("Please choose Hashir\u2019s side or Haram\u2019s side.", true);
+      form.side[0].focus();
+      return;
+    }
     const viaOnline = e.submitter ? e.submitter.value === "online" : !phone && online;
 
     if (!viaOnline) {
       // Without a number set, WhatsApp opens and asks who to send to.
-      const url = `https://wa.me/${phone}?text=${encodeURIComponent(whatsappText(name, blessing))}`;
+      const url = `https://wa.me/${phones[form.side.value]}?text=${encodeURIComponent(whatsappText(name, blessing))}`;
       const a = Object.assign(document.createElement("a"), { href: url, target: "_blank", rel: "noopener" });
       document.body.append(a); a.click(); a.remove();
       say("WhatsApp is opening with your reply. Press send there to finish.");
@@ -818,7 +834,7 @@ footer .fam{margin-top:10px;font-size:.88rem;letter-spacing:.03em}
   const missing = [];
   if (!CONFIG.dateConfirmed) missing.push("date and time");
   if (isBlank(CONFIG.venueName) || isBlank(CONFIG.venueAddress)) missing.push("venue");
-  if (!phone && !online) missing.push("RSVP number");
+  if (!online || phone) for (const who in phones) if (!phones[who]) missing.push(`${who}'s RSVP number`);
   if (missing.length) {
     $("draft").textContent = "Draft with sample details. Still to add: " + missing.join(", ") + ".";
     $("draft").hidden = false;
